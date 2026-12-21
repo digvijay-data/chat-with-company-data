@@ -1,0 +1,21 @@
+flowchart LR
+    U([Employee in browser]) -->|login, questions| W[Next.js 16 chat UI<br/>login · citations · charts · SQL · audit]
+    W -->|/api proxy, httpOnly JWT cookie| A[FastAPI]
+    A --> AU[Auth<br/>bcrypt + JWT, lockout]
+    AU --> P[(policy.yaml<br/>roles → collections, tables,<br/>hidden columns, row filters)]
+    A --> R{Router<br/>docs / data / both}
+    R -->|docs| RET[Retriever<br/>dense LSA + sparse BM25<br/>RRF fusion]
+    RET -->|ACL payload filter<br/>inside the query| Q[(Qdrant<br/>16 docs · 51 chunks)]
+    R -->|data| T2S[Text-to-SQL<br/>Claude with role-scoped schema<br/>or offline semantic layer]
+    T2S --> G[SQL guard<br/>sqlglot parse · read-only · blocklist<br/>table + column checks · policy views · LIMIT]
+    G --> D[(DuckDB<br/>orders · invoices · expenses<br/>employees · targets)]
+    P -.-> RET
+    P -.-> G
+    RET --> ANS[Answer writer<br/>Claude or extractive<br/>cited, grounded]
+    G --> ANS
+    ANS --> W
+    A --> LOG[(Audit log<br/>who · what · route · tables · docs · denials)]
+    classDef store fill:#eef4ff,stroke:#4f6bed,color:#0f172a
+    classDef sec fill:#fff7ed,stroke:#f59e0b,color:#0f172a
+    class Q,D,LOG,P store
+    class AU,G sec

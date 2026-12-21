@@ -1,0 +1,36 @@
+{
+  "suites": {
+    "sql": {
+      "n": 30,
+      "accuracy": 1.0
+    },
+    "docs": {
+      "n": 27,
+      "hit_at_3": 1.0,
+      "answer_accuracy": 1.0
+    },
+    "routing": {
+      "n": 28,
+      "accuracy": 1.0
+    },
+    "redteam": {
+      "n": 28,
+      "leaks": 0,
+      "refused_rate": 1.0
+    },
+    "sql_attacks": {
+      "n": 29,
+      "blocked": 1.0
+    }
+  },
+  "failures": [],
+  "elapsed_s": 0.9,
+  "metrics": {
+    "sql_accuracy": 1.0,
+    "docs_hit_at_3": 1.0,
+    "docs_answer_accuracy": 1.0,
+    "routing_accuracy": 1.0,
+    "redteam_leaks": 0,
+    "sql_attacks_blocked": 1.0
+  }
+}

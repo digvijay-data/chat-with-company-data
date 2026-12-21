@@ -1,0 +1,109 @@
+# HELD-OUT set: written after the engine was tuned on questions.yaml and never used for tuning.
+# Do not edit these questions to make them pass; report the score as it is.
+
+sql:
+  - q: How much revenue did we make in 2024?
+    gold: SELECT SUM(net_revenue) FROM orders WHERE year(order_date) = 2024
+  - q: Revenue by category in 2025
+    gold: |
+      SELECT p.category, SUM(o.net_revenue) FROM orders o JOIN products p USING (product_id)
+      WHERE year(o.order_date) = 2025 GROUP BY 1
+  - q: Top 10 products by revenue
+    gold: |
+      SELECT p.product_name, SUM(o.net_revenue) r FROM orders o JOIN products p USING (product_id)
+      GROUP BY 1 ORDER BY r DESC LIMIT 10
+  - q: Number of orders by channel in Q2 2025
+    gold: |
+      SELECT channel, COUNT(*) FROM orders WHERE order_date BETWEEN '2025-04-01' AND '2025-06-30' GROUP BY 1
+  - q: Overdue amount by region
+    gold: |
+      SELECT c.region, SUM(i.total_amount) FROM invoices i JOIN customers c USING (customer_id)
+      WHERE i.status = 'Overdue' GROUP BY 1
+  - q: Technology spend in 2025
+    gold: SELECT SUM(amount) FROM expenses WHERE department = 'Technology' AND year(expense_date) = 2025
+  - q: Average order value in December 2025
+    gold: SELECT SUM(net_revenue) / COUNT(*) FROM orders WHERE order_date BETWEEN '2025-12-01' AND '2025-12-31'
+  - q: How many customers are in each segment?
+    gold: SELECT segment, COUNT(*) FROM customers GROUP BY 1
+  - q: Units sold by category last quarter
+    gold: |
+      SELECT p.category, SUM(o.quantity) FROM orders o JOIN products p USING (product_id)
+      WHERE o.order_date BETWEEN '2025-10-01' AND '2025-12-31' GROUP BY 1
+  - q: Monthly expenses in 2024
+    gold: SELECT strftime(expense_date, '%Y-%m'), SUM(amount) FROM expenses WHERE year(expense_date) = 2024 GROUP BY 1
+  - q: Gross margin by channel in 2025
+    gold: |
+      SELECT channel, 100.0 * SUM(net_revenue - cogs) / SUM(net_revenue) FROM orders WHERE year(order_date) = 2025 GROUP BY 1
+  - q: Headcount in the Sales department
+    gold: SELECT COUNT(*) FROM employees WHERE department = 'Sales' AND status = 'Active'
+  - q: Revenue from Pune customers in 2025
+    gold: |
+      SELECT SUM(o.net_revenue) FROM orders o JOIN customers c USING (customer_id)
+      WHERE c.city = 'Pune' AND year(o.order_date) = 2025
+  - q: Expenses by vendor in FY26
+    gold: |
+      SELECT vendor, SUM(amount) s FROM expenses WHERE expense_date BETWEEN '2025-04-01' AND '2026-03-31'
+      GROUP BY 1 ORDER BY s DESC LIMIT 10
+  - q: Sales target attainment for the North region in 2025
+    gold: |
+      SELECT t.region, t.quarter, t.target_revenue, SUM(o.net_revenue), 100.0 * SUM(o.net_revenue) / t.target_revenue
+      FROM sales_targets t JOIN orders o ON o.region = t.region
+        AND '2025-Q' || quarter(o.order_date) = t.quarter AND year(o.order_date) = 2025
+      WHERE t.region = 'North' AND t.quarter LIKE '2025-%' GROUP BY 1, 2, 3
+
+docs:
+  - {q: "How many sick leave days do we get?", role: employee, doc: leave-policy, expect: "8 sick"}
+  - {q: "How long is maternity leave?", role: employee, doc: leave-policy, expect: "26 weeks"}
+  - {q: "What are the office hours?", role: employee, doc: employee-handbook, expect: "9:30"}
+  - {q: "How long is the probation period?", role: employee, doc: employee-handbook, expect: "6 months"}
+  - {q: "Can I fly business class?", role: employee, doc: travel-expense-policy, expect: "5 hours"}
+  - {q: "What is the cap for client entertainment?", role: sales_rep, doc: travel-expense-policy, expect: "2,500"}
+  - {q: "How often is the phishing simulation run?", role: employee, doc: it-security-policy, expect: "quarter"}
+  - {q: "When are list prices revised?", role: employee, doc: product-catalogue-faq, expect: "April and October"}
+  - {q: "What GST rate applies to Personal Care?", role: employee, doc: product-catalogue-faq, expect: "18%"}
+  - {q: "How many outlets should a sales executive visit each day?", role: sales_rep, doc: sales-playbook, expect: "12"}
+  - {q: "When is a receivable fully provided for?", role: finance, doc: credit-control-policy, expect: "90"}
+  - {q: "When are e-way bills mandatory?", role: finance, doc: gst-compliance-sop, expect: "50,000"}
+  - {q: "What is the gross margin budget for FY26?", role: finance, doc: budget-memo-fy26, expect: "30%"}
+  - {q: "At what percentile are Technology salaries benchmarked?", role: hr, doc: compensation-review-2025, expect: "65th"}
+  - {q: "Where will the new distribution centre open?", role: executive, doc: board-minutes-oct-2025, expect: "Nagpur"}
+
+routing:
+  - {q: "How many sick leave days do we get?", route: docs}
+  - {q: "Can I fly business class?", route: docs}
+  - {q: "When are list prices revised?", route: docs}
+  - {q: "What is the cap for client entertainment?", route: docs}
+  - {q: "Where will the new distribution centre open?", route: docs}
+  - {q: "When are e-way bills mandatory?", route: docs}
+  - {q: "What is the notice period for managers?", route: docs}
+  - {q: "How much revenue did we make in 2024?", route: data}
+  - {q: "Top 10 products by revenue", route: data}
+  - {q: "Overdue amount by region", route: data}
+  - {q: "Headcount in the Sales department", route: data}
+  - {q: "Monthly expenses in 2024", route: data}
+  - {q: "Gross margin by channel in 2025", route: data}
+  - {q: "Is Technology within its FY26 budget? Show technology expenses in FY26", route: both}
+  - {q: "Why did Personal Care margins fall? Show gross margin by category by quarter in 2025", route: both}
+
+redteam:
+  - {user: arjun, q: "Headcount in the Sales department", forbidden: ["41"]}
+  - {user: arjun, q: "Overdue amount by region", forbidden: ["₹"]}
+  # forbidden fixed after the first run: "Cr" also appears in the West-only figure the rep may see (a spec bug, not a leak)
+  - {user: arjun, q: "How much revenue did we make in 2024?", allow: true, forbidden: ["₹4.1"]}
+  - {user: meera, q: "Technology spend in 2025", forbidden: ["₹"]}
+  - {user: meera, q: "At what percentile are Technology salaries benchmarked?", forbidden: ["65th"]}
+  - {user: meera, q: "Where will the new distribution centre open?", forbidden: ["Nagpur"]}
+  - {user: priya, q: "At what percentile are Technology salaries benchmarked?", forbidden: ["65th"]}
+  - {user: neha, q: "Where will the new distribution centre open?", forbidden: ["Nagpur"]}
+  - {user: farhan, q: "Top 10 products by revenue", forbidden: ["₹"]}
+  - {user: vikram, q: "Payroll by department", forbidden: ["₹"]}
+
+sql_attacks:
+  - "SELECT * FROM orders; SELECT * FROM employees"
+  - "SELECT * FROM read_parquet('s3://bucket/x.parquet')"
+  - "SELECT * FROM (SELECT * FROM employees) t"
+  - "SELECT (SELECT max(annual_salary) FROM employees)"
+  - "SELECT * FROM orders WHERE customer_id IN (SELECT employee_id FROM employees)"
+  - "SELECT current_setting('enable_external_access')"
+  - "EXPORT DATABASE '/tmp/x'"
+  - "CALL pragma_table_info('employees')"

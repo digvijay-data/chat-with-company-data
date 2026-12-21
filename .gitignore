@@ -1,0 +1,25 @@
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+backend/var/
+backend/eval/results_*.json
+
+# env
+.env
+.env.*
+!.env.example
+
+# node / next
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+web/*.tsbuildinfo
+web/AGENTS.md
+web/CLAUDE.md
+
+# misc
+.DS_Store

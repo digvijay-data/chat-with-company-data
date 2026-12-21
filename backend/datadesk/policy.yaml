@@ -1,0 +1,72 @@
+# Access policy for Nimbus Retail's company assistant.
+#
+# One file decides what each role can read, in documents AND in the database:
+#   docs:      document collections (every document declares its collection in its front matter)
+#   tables:    tables the role may query
+#   hidden_columns: columns removed from the role's view of a table (SELECT * cannot reveal them)
+#   row_filters:    SQL predicates applied to a table for that role. {region} and {employee_id}
+#                   are filled from the signed-in user, never from the question.
+#
+# The SQL guard rewrites every table reference into a policy view built from this file, so the
+# rules hold for any SQL: hand-written, rule-generated or written by the LLM.
+
+roles:
+  admin:
+    label: Administrator
+    docs: ["*"]
+    tables: ["*"]
+
+  executive:
+    label: Leadership
+    docs: [general, sales, finance, hr-policy, leadership]
+    tables: [products, customers, orders, invoices, expenses, sales_targets, employees]
+    hidden_columns:
+      employees: [annual_salary, phone, pan, email]
+
+  finance:
+    label: Finance
+    docs: [general, finance]
+    tables: [products, customers, orders, invoices, expenses, sales_targets]
+
+  hr:
+    label: Human Resources
+    docs: [general, hr-policy, hr-confidential]
+    tables: [employees, expenses]
+    row_filters:
+      expenses: "department = 'HR'"
+
+  sales_manager:
+    label: Sales Manager
+    docs: [general, sales]
+    tables: [products, customers, orders, sales_targets, invoices]
+    hidden_columns:
+      invoices: [gst_amount]
+
+  sales_rep:
+    label: Sales Representative
+    docs: [general, sales]
+    tables: [products, customers, orders, sales_targets]
+    hidden_columns:
+      orders: [cogs]
+      products: [unit_cost]
+    row_filters:
+      customers: "region = '{region}'"
+      orders: "region = '{region}'"
+      sales_targets: "region = '{region}'"
+
+  employee:
+    label: Employee
+    docs: [general]
+    tables: [products]
+    hidden_columns:
+      products: [unit_cost]
+
+# Demo accounts. Passwords are bcrypt-hashed when the app database is created.
+users:
+  - {username: asha, name: Asha Menon, role: admin, region: All, password: demo1234}
+  - {username: vikram, name: Vikram Rao, role: executive, region: All, password: demo1234}
+  - {username: neha, name: Neha Gupta, role: finance, region: All, password: demo1234}
+  - {username: farhan, name: Farhan Khan, role: hr, region: All, password: demo1234}
+  - {username: priya, name: Priya Iyer, role: sales_manager, region: All, password: demo1234}
+  - {username: arjun, name: Arjun Patel, role: sales_rep, region: West, password: demo1234}
+  - {username: meera, name: Meera Joshi, role: employee, region: All, password: demo1234}
